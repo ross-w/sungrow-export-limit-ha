@@ -11,26 +11,41 @@ on:
     branches:
       - "main"
 
+permissions: {}
+
+# actions.lock pins the hassfest and HACS actions themselves, but not the floating
+# container images they run. hacs/action tracks main as its last tagged release is from
+# 2022, and is ignored by Dependabot; refresh with `gh actions-lock --relock`.
 jobs:
   hassfest: # https://developers.home-assistant.io/blog/2020/04/16/hassfest
+    # Job name is referenced by checkName in dependabot-auto-merge.yml
     name: "Hassfest Validation"
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
     steps:
         - name: "Checkout the repository"
-          uses: "actions/checkout@v7"
+          uses: "actions/checkout@v7.0.1"
+          with:
+            persist-credentials: false
 
         - name: "Run hassfest validation"
-          uses: "home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c" # master
+          uses: "home-assistant/actions/hassfest@2026.11.0"
 
   hacs: # https://github.com/hacs/action
+    # Job name is referenced by checkName in dependabot-auto-merge.yml
     name: "HACS Validation"
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
     steps:
         - name: "Checkout the repository"
-          uses: "actions/checkout@v7"
+          uses: "actions/checkout@v7.0.1"
+          with:
+            persist-credentials: false
 
         - name: "Run HACS validation"
-          uses: "hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa" # main
+          uses: "hacs/action@main"
           with:
             category: "integration"
             # Remove this 'ignore' key when you have added brand images for your integration to https://github.com/home-assistant/brands
