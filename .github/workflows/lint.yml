@@ -8,13 +8,20 @@ on:
     branches:
       - "main"
 
+permissions: {}
+
 jobs:
   ruff:
+    # Job name is referenced by checkName in dependabot-auto-merge.yml
     name: "Ruff"
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
     steps:
         - name: "Checkout the repository"
-          uses: "actions/checkout@v7"
+          uses: "actions/checkout@v7.0.1"
+          with:
+            persist-credentials: false
 
         - name: "Set up Python"
           uses: actions/setup-python@v7.1.0

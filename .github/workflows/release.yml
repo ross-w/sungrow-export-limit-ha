@@ -15,7 +15,9 @@ jobs:
       contents: write
     steps:
       - name: "Checkout the repository"
-        uses: "actions/checkout@v7"
+        uses: "actions/checkout@v7.0.1"
+        with:
+          persist-credentials: false
 
       - name: "Adjust version number"
         shell: "bash"
@@ -23,15 +25,20 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           yq -i -o json '.version=strenv(RELEASE_TAG)' \
-            "${{ github.workspace }}/custom_components/sungrow_export_limit/manifest.json"
+            "${GITHUB_WORKSPACE}/custom_components/sungrow_export_limit/manifest.json"
 
       - name: "ZIP the integration directory"
         shell: "bash"
         run: |
-          cd "${{ github.workspace }}/custom_components/sungrow_export_limit"
+          cd "${GITHUB_WORKSPACE}/custom_components/sungrow_export_limit"
           zip sungrow_export_limit.zip -r ./
 
       - name: "Upload the ZIP file to the release"
-        uses: softprops/action-gh-release@v3.0.5
-        with:
-          files: ${{ github.workspace }}/custom_components/sungrow_export_limit/sungrow_export_limit.zip
+        shell: "bash"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" --repo "$REPO" --clobber \
+            "${GITHUB_WORKSPACE}/custom_components/sungrow_export_limit/sungrow_export_limit.zip"
